@@ -24,13 +24,12 @@
 package org.flixelgdx.net;
 
 import org.flixelgdx.Flixel;
+import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.collections.FlixelArray;
 import org.flixelgdx.net.transport.FlixelNetIceConfig;
 import org.flixelgdx.net.transport.FlixelNetLoopback;
 import org.flixelgdx.net.transport.FlixelNetTransport;
 import org.flixelgdx.net.transport.FlixelNetTransportFactory;
-import org.flixelgdx.signal.FlixelSignal.SignalHandler;
-import org.flixelgdx.signal.FlixelSignalData.UpdateSignalData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,7 +63,7 @@ public final class FlixelNet {
 
   @SuppressWarnings("checkstyle:ConstantName")
   private static final FlixelArray<FlixelNetSession> attached = new FlixelArray<>();
-  private static final SignalHandler<UpdateSignalData> UPDATER = FlixelNet::update;
+  private static final SessionManager MANAGER = new SessionManager();
   @SuppressWarnings("checkstyle:ConstantName")
   private static final FlixelNetIceConfig ice = new FlixelNetIceConfig();
   private static long lastNanos;
@@ -156,7 +155,10 @@ public final class FlixelNet {
    * Makes a session run by itself: {@link FlixelNetSession#update(float)} is called once per
    * frame, before the game's own update, until {@link #detach(FlixelNetSession)}.
    *
-   * <p>Real time is used, not game time, so a paused or slowed-down game does not look like a
+   * <p>The first attached session registers a manager in {@link Flixel#managers} that runs every
+   * attached session in its {@link FlixelManagers.Manager#preUpdate(float) preUpdate(...)} hook;
+   * detaching the last one removes it again. The manager keeps running while the game is paused,
+   * and it uses real time, not game time, so a paused or slowed-down game does not look like a
    * dead connection to the other side.
    *
    * @param session The session to run every frame.
@@ -167,7 +169,7 @@ public final class FlixelNet {
     }
     if (attached.isEmpty()) {
       lastNanos = System.nanoTime();
-      Flixel.Signals.preUpdate.add(UPDATER);
+      Flixel.managers.add(MANAGER);
     }
     attached.add(session);
   }
@@ -179,7 +181,7 @@ public final class FlixelNet {
    */
   public static void detach(@NotNull FlixelNetSession session) {
     if (attached.removeValue(session, true) && attached.isEmpty()) {
-      Flixel.Signals.preUpdate.remove(UPDATER);
+      Flixel.managers.remove(MANAGER);
     }
   }
 
@@ -206,7 +208,17 @@ public final class FlixelNet {
     return factory;
   }
 
-  private static void update(UpdateSignalData data) {
+  /**
+   * Returns the manager that runs every attached session.
+   *
+   * @return The manager, registered in {@link Flixel#managers} while any session is attached.
+   */
+  @NotNull
+  static FlixelManagers.Manager getManager() {
+    return MANAGER;
+  }
+
+  private static void update() {
     long now = System.nanoTime();
     float elapsed = Math.min(1f, (now - lastNanos) / 1.0e9f);
     lastNanos = now;
@@ -221,5 +233,25 @@ public final class FlixelNet {
           + "(for example FlixelJvmNet.install()) from the launcher first.");
     }
     return factory;
+  }
+
+  /** Runs every attached session once per frame, even while the game is paused. */
+  private static final class SessionManager implements FlixelManagers.Manager {
+
+    @Override
+    public boolean isPausable() {
+      return false;
+    }
+
+    @NotNull
+    @Override
+    public String getName() {
+      return "net.sessions";
+    }
+
+    @Override
+    public void preUpdate(float elapsed) {
+      FlixelNet.update();
+    }
   }
 }
