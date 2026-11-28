@@ -1,6 +1,6 @@
 [versions]
 androidGradle = "8.11.0"
-flixelgdx = "0.7.2"
+flixelgdx = "0.7.4"
 jetbrainsAnnotations = "26.1.0"
 junit = "5.10.0"
 spotless = "8.6.0"
