@@ -108,7 +108,10 @@ public class FlixelHeadlessRunner implements FlixelGameRunner {
         }
         float delta = (now - previous) / (float) NANOS_PER_SECOND;
         previous = now;
-        game.update(game.advanceTime(delta));
+        Flixel.runtime.runMainThreadTasks();
+        float elapsed = game.advanceTime(delta);
+        game.beginFrame();
+        game.update(elapsed);
         game.endFrame();
         frames++;
       }

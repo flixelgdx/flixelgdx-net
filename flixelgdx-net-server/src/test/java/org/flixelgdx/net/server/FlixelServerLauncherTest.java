@@ -25,6 +25,7 @@ package org.flixelgdx.net.server;
 
 import org.flixelgdx.Flixel;
 import org.flixelgdx.FlixelGame;
+import org.flixelgdx.FlixelManagers;
 import org.flixelgdx.FlixelState;
 import org.flixelgdx.net.FlixelNet;
 import org.flixelgdx.net.FlixelNetSession;
@@ -42,7 +43,15 @@ class FlixelServerLauncherTest {
 
   private static final int PORT = 47917;
 
+  private static final FlixelManagers.Manager FRAME_COUNTER = new FlixelManagers.Manager() {
+    @Override
+    public void beginFrame() {
+      beginFrames++;
+    }
+  };
+
   private static volatile int updates;
+  private static volatile int beginFrames;
   private static volatile boolean created;
   private static volatile boolean destroyed;
   private static volatile int joined;
@@ -59,6 +68,7 @@ class FlixelServerLauncherTest {
     }
     assertTrue(created);
     assertTrue(updates >= 10, "the state updated " + updates + " times");
+    assertTrue(beginFrames >= updates - 1, "managers began " + beginFrames + " frames");
     assertTrue(FlixelServerLauncher.isServer());
     assertNotNull(FlixelServerLauncher.getRunner());
     assertTrue(FlixelServerLauncher.getRunner().isRunning());
@@ -98,6 +108,7 @@ class FlixelServerLauncherTest {
     public void create() {
       super.create();
       created = true;
+      Flixel.managers.add(FRAME_COUNTER);
       session = new FlixelNetSession(new FlixelNetProtocol("server-test", 1));
       session.onConnect.add(peer -> joined++);
       FlixelNet.host(session, PORT);
@@ -113,6 +124,7 @@ class FlixelServerLauncherTest {
     @Override
     public void destroy() {
       session.close();
+      Flixel.managers.remove(FRAME_COUNTER);
       destroyed = true;
       super.destroy();
     }
