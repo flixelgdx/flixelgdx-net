@@ -2,7 +2,7 @@
  * Convention for FlixelGDX Net Java library modules.
  *
  * <p>Applies {@code flixelgdx.java-base} for shared setup, then layers on:
- * Java 17 toolchain, Javadoc settings with doclint, Checkstyle for code quality and
+ * Java 25 toolchain, Javadoc settings with doclint, jlint for code quality and
  * Javadoc completeness enforcement, and the Vanniktech Maven publish pipeline targeting
  * Sonatype Central Portal.
  */
@@ -11,12 +11,11 @@ plugins {
   id("flixelgdx.java-base")
   `java-library`
   id("com.vanniktech.maven.publish")
-  checkstyle
+  id("io.github.stringdotjar.jlint")
 }
 
-checkstyle {
-  toolVersion = "10.21.0"
-  configDirectory.set(rootProject.layout.projectDirectory.dir("gradle/checkstyle"))
+jlint {
+  typed = true
 }
 
 java {
