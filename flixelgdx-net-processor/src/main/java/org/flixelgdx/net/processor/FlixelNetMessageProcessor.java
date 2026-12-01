@@ -25,6 +25,7 @@ package org.flixelgdx.net.processor;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -102,7 +103,7 @@ public final class FlixelNetMessageProcessor extends AbstractProcessor {
     String packageName = packageOf(type);
     String typeName = type.getQualifiedName().toString();
     String codecName = codecSimpleName(type);
-    List<VariableElement> fields = new java.util.ArrayList<>();
+    List<VariableElement> fields = new ArrayList<>();
     collectFields(type, fields);
 
     StringBuilder statics = new StringBuilder();

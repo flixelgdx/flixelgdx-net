@@ -616,6 +616,12 @@ public final class FlixelNetWorld {
     return entities.get(index);
   }
 
+  /**
+   * Returns how many entities this world currently tracks.
+   *
+   * @return The number of entities, which is also one more than the largest index {@link #getEntityAt(int)}
+   *     accepts.
+   */
   public int getEntityCount() {
     return entities.getSize();
   }

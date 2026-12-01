@@ -61,10 +61,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class FlixelNet {
 
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelArray<FlixelNetSession> attached = new FlixelArray<>();
   private static final SessionManager MANAGER = new SessionManager();
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelNetIceConfig ice = new FlixelNetIceConfig();
   private static long lastNanos;
   private static FlixelNetTransportFactory factory;
