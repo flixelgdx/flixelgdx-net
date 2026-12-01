@@ -149,7 +149,7 @@ Before finishing a coding task, run:
 
 1. Compiling: `./gradlew compileJava`
 2. Spotless: `./gradlew spotlessApply`
-3. Checkstyle: `./gradlew checkstyleMain`
+3. jlint: `./gradlew jlintCheck`
 4. Javadocs: `./gradlew javadoc`
 5. Unit tests: `./gradlew test`
 
