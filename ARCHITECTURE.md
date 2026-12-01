@@ -163,7 +163,7 @@ FlixelGDX Net uses **Gradle** with the Kotlin DSL, mirroring the framework.
 - **`gradle/libs.versions.toml`**: The version catalog. The `flixelgdx` version pins which framework release the
   extension is built against.
 - **`build-logic/`**: The convention plugins (`flixelgdx.*`) every module applies: Java and Android library
-  setup, Spotless, Checkstyle, publishing, and `flixelgdx.natives-jar` for the natives modules.
+  setup, Spotless, jlint, publishing, and `flixelgdx.natives-jar` for the natives modules.
 - **`example.local.properties`**: A template for `local.properties`, which holds the Android SDK path and the
   `includeAndroid` flag.
 
@@ -172,6 +172,6 @@ The version is not stored in any file; it comes from the latest git tag.
 ## GitHub integration
 
 - **[CI Build Check](.github/workflows/ci_build.yml)** runs on every push and pull request: a Spotless formatting
-  check, a Checkstyle check, a Javadoc check, the unit tests, and a full build.
+  check, a jlint check, a Javadoc check, the unit tests, and a full build.
 - **[Build Natives](.github/workflows/natives.yml)** rebuilds the native libraries whenever `native/`, the build
   script, the pinned versions or the workflow itself change on `master`, and can be started by hand.

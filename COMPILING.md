@@ -61,7 +61,7 @@ These are the same checks CI runs on every push. Run them one at a time on a slo
 
 ```bash
 ./gradlew spotlessApply    # fix formatting (CI runs spotlessCheck)
-./gradlew checkstyleMain   # code quality and Javadoc completeness (rules in gradle/checkstyle)
+./gradlew jlintCheck       # code quality and Javadoc completeness (rules in jlint.yml)
 ./gradlew javadoc          # Javadoc with doclint
 ./gradlew test             # unit tests
 ```
@@ -214,10 +214,12 @@ browser, run the game's web build and join `ws://127.0.0.1:7777`.
 - **Fix**: pass `-PincludeAndroid=true` or set `includeAndroid=true` in `local.properties`, and make sure
   `sdk.dir` points at your Android SDK.
 
-### Spotless or Checkstyle failures
+### Spotless or jlint failures
 
-- **Fix**: run `./gradlew spotlessApply` for formatting. For Checkstyle, read the violation it prints (file,
-  line and rule) and fix the code. The rules match the framework's.
+- **Fix**: run `./gradlew spotlessApply` for formatting. For jlint, read the finding it prints (file, line and
+  rule) and fix the code, or run `./gradlew jlintFix` for the safe automatic fixes. The rules live in `jlint.yml`
+  and match the framework's. Findings that already existed when the rules were adopted are recorded in
+  `jlint-baseline.yml`; after fixing one, run `./gradlew jlintBaseline` to shrink that file.
 
 For anything not covered here, the framework's
 [COMPILING.md](https://github.com/flixelgdx/flixelgdx/blob/master/COMPILING.md#troubleshooting) troubleshooting

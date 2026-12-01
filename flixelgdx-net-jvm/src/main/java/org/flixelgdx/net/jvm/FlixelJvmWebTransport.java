@@ -79,7 +79,7 @@ public class FlixelJvmWebTransport extends FlixelJvmWebSocketTransport {
   private static final Object HUB = new Object();
 
   /** Which transport each native connection belongs to, by handle. */
-  @SuppressWarnings("checkstyle:ConstantName")
+  @SuppressWarnings("jlint:naming")
   private static final FlixelIntMap<FlixelJvmWebTransport> owners = new FlixelIntMap<>();
   private static byte[] hubBuffer = new byte[1 << 16];
 
